@@ -1,0 +1,138 @@
+{
+  "manifestVersion": 2,
+  "id": "account-failover",
+  "name": "Account Failover",
+  "version": "1.0.0",
+  "description": "Automatic zero-polling subscription account failover on 5-hour and weekly quota limits across Antigravity, Claude, Codex, OpenCode, and Devin.",
+  "author": {
+    "name": "Mel0day",
+    "url": "https://github.com/Mel0day"
+  },
+  "repository": "https://github.com/Mel0day/account-failover",
+  "homepage": "https://github.com/Mel0day/account-failover",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "account-failover",
+        "title": "Account Failover",
+        "icon": "refresh",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "status",
+        "text": "Failover",
+        "icon": "refresh",
+        "tone": "neutral",
+        "tooltip": "Account Failover — click to inspect status",
+        "command": "account-failover.status"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "commands": [
+      {
+        "id": "account-failover.rotate",
+        "title": "Account Failover: Rotate Active Account"
+      },
+      {
+        "id": "account-failover.status",
+        "title": "Account Failover: Show Status"
+      },
+      {
+        "id": "account-failover.clearCooldowns",
+        "title": "Account Failover: Clear All Cooldowns"
+      },
+      {
+        "id": "account-failover.toggle",
+        "title": "Account Failover: Toggle Auto-Failover"
+      }
+    ],
+    "settings": [
+      {
+        "key": "enabled",
+        "title": "Enable automatic failover",
+        "description": "Automatically switch to the next available saved account when a 5-hour or weekly quota limit is reached.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "providers",
+        "title": "Enabled providers",
+        "description": "Comma-separated list of managed providers to auto-failover (antigravity, claude, codex, opencode, devin).",
+        "type": "string",
+        "default": "antigravity,claude,codex,opencode,devin"
+      },
+      {
+        "key": "debounceSeconds",
+        "title": "Debounce window (seconds)",
+        "description": "Minimum time between automatic switches for the same provider to avoid duplicate triggers.",
+        "type": "integer",
+        "default": 90,
+        "minimum": 10,
+        "maximum": 3600
+      },
+      {
+        "key": "defaultCooldownMinutes",
+        "title": "Fallback cooldown (minutes)",
+        "description": "Cooldown duration when a quota error does not include an explicit reset time.",
+        "type": "integer",
+        "default": 30,
+        "minimum": 5,
+        "maximum": 10080
+      },
+      {
+        "key": "watchAntigravityLogs",
+        "title": "Passively watch Antigravity CLI logs",
+        "description": "Tail local ~/.gemini/antigravity-cli/log files for ACP/CLI quota errors without ever polling agy -p /usage.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "notifyOnSwitch",
+        "title": "Show notifications on failover",
+        "description": "Display a desktop notification when an account rotates or when all saved accounts are in cooldown.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "orcaCliPath",
+        "title": "Custom Orca CLI path",
+        "description": "Optional path to the orca executable. Leave empty to auto-detect.",
+        "type": "string",
+        "default": "",
+        "placeholder": "Auto-detect"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "terminal:read"
+    }
+  ]
+}
